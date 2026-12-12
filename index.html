@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>错题怪物 · 高数 A1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+window.MathJax={
+  tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},
+  svg:{fontCache:'global'},
+  startup:{typeset:false}
+};
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<style>
+:root{--bg:#0e0b1a;--panel:#191430;--line:#3a2f66;--text:#ece8ff;--mute:#9d94c9;--good:#2cffb4;--bad:#ff3b6b;--btn:#241d44}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+body{overflow:hidden}
+main.app{max-width:760px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:12px 16px 0}
+.hero{display:flex;gap:16px;align-items:center;background:linear-gradient(180deg,#1b1535,#141026);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hero{flex:none;position:relative;z-index:2;transition:padding .18s ease,gap .18s ease}
+.hero.compact{padding:8px 12px;gap:10px}
+.hero.compact .monwrap{width:56px;height:49px}
+.hero.compact .monwrap canvas{width:56px;height:49px}
+.hero.compact h1{font-size:16px;margin:0}
+.hero.compact .tag{display:none}
+.hero.compact .state{display:none}
+.monwrap{position:relative;flex:none;width:112px;height:98px;border-radius:10px;overflow:hidden;background:#0b0916}
+.monwrap canvas{width:112px;height:98px;image-rendering:pixelated;display:block}
+.monwrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px)}
+.hero h1{font-size:22px;margin:0 0 4px}
+.hero .tag{font-size:13px;color:var(--mute);line-height:1.7}
+.hero .state{font-size:12px;margin-top:8px;color:var(--good)}
+.hero .state.bad{color:var(--bad)}
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:12px;flex:1;min-height:0;overflow-y:auto;padding-right:2px}
+.msg{display:flex}
+.msg.user{justify-content:flex-end}
+.bubble{max-width:88%;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.msg.bot .bubble{background:var(--panel);border:1px solid var(--line)}
+.msg.user .bubble{background:#2b2352;border:1px solid #4a3c8a}
+.bubble p{margin:.35em 0}
+.bubble ul,.bubble ol{margin:.35em 0;padding-left:1.4em}
+.bubble code{background:#0b0916;padding:1px 4px;border-radius:4px;font-size:.92em}
+.bubble a{color:var(--good)}
+.typing{color:var(--mute);font-size:13px}
+.retry{margin-top:8px;font-size:12px;padding:6px 10px;border-color:var(--bad)}
+#inputbar{display:flex;gap:8px;margin-top:14px;align-items:flex-end}
+#q{flex:1;min-height:56px;max-height:140px;resize:vertical;font:inherit;color:var(--text);background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:10px}
+.attach{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.attach button{font-size:12px;padding:6px 10px}
+#fdesc{flex:1;min-width:140px;font-size:12px;padding:6px 8px;font:inherit;color:var(--text);background:var(--btn);border:1px solid var(--line);border-radius:8px}
+#fname{font-size:11px;color:var(--mute)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips button{font-size:12px;padding:6px 10px;border-radius:99px}
+button{font:inherit;color:var(--text);background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+button.primary{border-color:var(--good);background:#10302a}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--good);outline-offset:2px}
+.game{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.game .ghead{font-size:13px;color:var(--mute);margin-bottom:8px}
+#gc{display:block;width:100%;max-width:100%;border-radius:10px;background:#0b0916;touch-action:none;border:1px solid var(--line)}
+.game .grow{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+#gmsg{font-size:12px;color:var(--mute);line-height:1.6}
+.dock{flex:none;padding:6px 0 10px;background:var(--bg)}
+.game{align-self:flex-start;width:190px;max-width:62%;margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;transition:width .18s ease}
+.game.compact{width:132px}
+.game .grow{gap:6px;margin-top:6px}
+.game .grow button{font-size:11px;padding:6px 8px}
+.game #gmsg{font-size:11px;line-height:1.5}
+.game.compact #gmsg{display:none}
+details.cfg{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+details.cfg summary{cursor:pointer;font-size:13px;color:var(--mute)}
+details.cfg .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+details.cfg input{flex:1;min-width:0;font:inherit;color:var(--text);background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:9px}
+details.cfg .hint{font-size:11px;color:var(--mute);line-height:1.6;margin-top:6px}
+#status{font-size:12px;color:var(--mute);margin-top:6px}
+#status.ok{color:var(--good)}
+#status.err{color:var(--bad)}
+.note{font-size:11px;color:var(--mute);line-height:1.7;margin-top:14px}
+@media (max-width:600px){
+  .hero{flex-direction:row;align-items:center;padding:10px;gap:10px}
+  .monwrap{width:56px;height:49px}
+  .monwrap canvas{width:56px;height:49px}
+  .hero h1{font-size:17px;margin:0}
+  .hero .tag{display:none}
+  .hero .state{display:none}
+  .hero.compact{padding:8px 10px}
+  .hero.compact .monwrap{width:32px;height:28px}
+  .hero.compact .monwrap canvas{width:32px;height:28px}
+  .hero.compact h1{font-size:13px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .chips button{white-space:nowrap;flex:none}
+  .dock{padding:4px 0 6px}
+  details.cfg{display:none}
+  .game{width:120px;margin-top:6px}
+  .game .grow button{font-size:10px;padding:5px 6px}
+  .game #gmsg{display:none}
+  #q{min-height:48px}
+  .bubble{font-size:15.5px;line-height:1.75}
+  #q,#fdesc{font-size:15px}
+  .hero.compact .monwrap{width:36px;height:32px}
+  .hero.compact .monwrap canvas{width:36px;height:32px}
+  .hero.compact h1{font-size:14px}
+  .chips button{font-size:13px}
+}
+@media (max-width:600px) and (min-width:0px){.game.compact{width:96px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="hero" id="hero">
+    <div class="monwrap"><canvas id="mon" width="16" height="14" aria-label="像素怪物"></canvas></div>
+    <div>
+      <h1>错题怪物 · 高数 A1</h1>
+      <div class="tag">错题是怪物：答错它定格，答对它被净化。<br>贴一道错题，我先判章节，再给提示、错因和复习建议。</div>
+      <div class="state" id="monState">在等你的错题</div>
+    </div>
+  </section>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="dock" id="dock">
+  <details class="cfg">
+    <summary>接口设置（已内置 Key，一般不用改）</summary>
+    <div class="row"><input id="base" placeholder="API 地址" value="https://api.dify.ai/v1"></div>
+    <div class="row"><input id="key" type="password" placeholder="API Key（app- 开头）" autocomplete="off"><button id="save">保存</button><button id="newchat">新对话</button></div>
+    <div class="hint">Key 来自 Dify「访问 API」；只存在本机浏览器。公开页面的 Key 可见，比赛结束请删除。教师端演示：<a href="teacher.html" style="color:var(--good)">打开</a></div>
+    <div id="status"></div>
+  </details>
+  <div class="chips">
+    <button data-q="极限的等价无穷小有哪些？">等价无穷小</button>
+    <button data-q="链式法则最容易漏什么？">链式法则</button>
+    <button data-q="定积分换元为什么要改上下限？">定积分换元</button>
+    <button data-q="给我出 3 道不定积分的题">出 3 道题</button>
+  </div>
+  <div id="inputbar">
+    <textarea id="q" placeholder="贴一道高数错题；答题请用 1B 2B 3B，例如：1B 2B 3B"></textarea>
+    <button class="primary" id="send">发送</button>
+  </div>
+  <div class="attach">
+    <button id="pick" type="button">上传图片/文件</button>
+    <input id="file" type="file" accept="image/*,.pdf,.docx,.txt" hidden>
+    <span id="fname" hidden></span>
+    <button id="fclear" type="button" hidden>移除</button>
+    <input id="fdesc" hidden placeholder="文件说明（可选）：如红笔圈的是错题">
+  </div>
+  <section class="game" id="game">
+    <canvas id="gc" width="320" height="180" tabindex="0" aria-label="拆塔小游戏：拖动小鸟瞄准，松手发射"></canvas>
+    <div class="grow"><button id="fire" disabled>发射</button><span id="gmsg">小鸟已就位</span></div>
+  </section>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let cfg={base:"https://api.dify.ai/v1",key:"",user:"web-demo-"+Math.random().toString(36).slice(2,8)};
+let conv="",busy=false,lastQuery="",waitTimer=null,attached=null;
+try{const saved=JSON.parse(localStorage.getItem("difycfg")||"{}");cfg={...cfg,...saved}}catch(e){}
+if(window.DIFY_BASE)cfg.base=window.DIFY_BASE;
+if(window.DIFY_KEY&&!/在这里/.test(window.DIFY_KEY))cfg.key=window.DIFY_KEY;
+$("base").value=cfg.base;
+if(cfg.key)$("key").value=cfg.key;
+
+/* ---------- 像素怪物 ---------- */
+const MON=[
+"..X..........X..","..XX........XX..","..XXXXXXXXXXXX..",".XXXXXXXXXXXXXX.","XXXXXXXXXXXXXXXX",
+"XXKKXXXXXXXXKKXX","XXXKKXXXXXXKKXXX","XXXWRWXXXXWRWXXX","XXXXXXXXXXXXXXXX","XXKKKKKKKKKKKKXX",
+"XXKTKTKTKTKTKKXX",".XXKKKKKKKKKKXX.","..XXXXXXXXXXXX..","...XX......XX..."];
+const FRD=[
+"..XX........XX..","..XX........XX..","..XXXXXXXXXXXX..",".XXXXXXXXXXXXXX.","XXXXXXXXXXXXXXXX",
+"XXXXXXXXXXXXXXXX","XXXXXXXXXXXXXXXX","XXXWKWXXXXWKWXXX","XXXXXXXXXXXXXXXX","XXXXXXXXXXXXXXXX",
+"XXXKXXXXXXXXKXXX",".XXXKKKKKKKKXXX.","..XXXXXXXXXXXX..","...XX......XX..."];
+const PAL={bad:{X:"#ff3b6b",K:"#2a0a18",W:"#fff",R:"#ff0",T:"#fff"},good:{X:"#2cffb4",K:"#0a2a22",W:"#fff",R:"#000",T:"#fff"}};
+const mcv=$("mon"),mctx=mcv.getContext("2d");
+let monMode="idle",monFlip=true,monLast=0,monSince=0;
+function drawMon(bad){
+  const g=bad?MON:FRD,p=PAL[bad?"bad":"good"];
+  mctx.clearRect(0,0,16,14);
+  g.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=="."){mctx.fillStyle=p[c]||p.X;mctx.fillRect(x,y,1,1)}}));
+}
+function glitch(level){
+  const dx=(Math.random()-.5)*level*8;
+  mcv.style.transform="translateX("+dx+"px)";
+  mcv.style.filter=level>0.01?("drop-shadow("+(level*3)+"px 0 #f0f) drop-shadow("+(-level*3)+"px 0 #0ff)"):"none";
+}
+function setMon(mode,text){
+  monMode=mode;monSince=Date.now();
+  const el=$("monState");
+  el.className="state"+(mode==="bad"?" bad":"");
+  el.textContent=text||({idle:"在等你的错题",think:"怪物在思考…",good:"被净化了",bad:"怪物还在，再试一次"}[mode]||"");
+}
+setInterval(()=>{
+  const t=Date.now();
+  if(monMode==="think"){monFlip=!monFlip;drawMon(monFlip);glitch(.55);}
+  else if(monMode==="bad"){drawMon(true);glitch(.85);}
+  else if(monMode==="good"){drawMon(false);glitch(Math.max(0,.5-(t-monSince)/1800));}
+  else{if(t-monLast>800){monFlip=!monFlip;monLast=t;}drawMon(monFlip);glitch(.12);}
+},120);
+
+/* ---------- 拆塔小游戏 ---------- */
+const gc=$("gc"),gg=gc.getContext("2d"),GW=320,GH=180,SX=55,SY=115,GY=160,BS=22;
+let blocks=[],bird=null,drag=false,cur={x:SX,y:SY},ammo=0,rings=[],shake=0;
+let streak=0,curBuff=1,flash=0,parts=[];
+function localJudge(answer,userText){
+  const m=String(answer).match(/参考答案[：:]\s*([^\n]{0,80})/);
+  if(!m)return null;
+  const refs={},us={};
+  (m[1].match(/(\d)\s*[.、]?\s*([A-D])/g)||[]).forEach(function(s){const x=s.match(/(\d)\s*[.、]?\s*([A-D])/);refs[x[1]]=x[2]});
+  (String(userText).match(/(\d)\s*[.、]?\s*([A-D])/g)||[]).forEach(function(s){const x=s.match(/(\d)\s*[.、]?\s*([A-D])/);us[x[1]]=x[2]});
+  const ks=Object.keys(refs);
+  if(!ks.length)return null;
+  return ks.every(function(k){return us[k]===refs[k]})?"判定：本轮全对。":"判定：本轮有错误。";
+}
+function judgeAnswer(t){
+  const s=String(t).replace(/不正确/g,"错误");
+  if(/正确答案/.test(s))return false;
+  const right=(s.match(/答对|正确|全对|都正确/g)||[]).length;
+  const wrong=(s.match(/答错|错误|不对|再选一次|再试一次/g)||[]).length;
+  return right>0&&right>wrong;
+}
+function burst(x,y,col,n){
+  for(let i=0;i<n;i++){const a=Math.random()*6.28,v=1+Math.random()*4;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,col})}
+}
+function buildTower(){
+  blocks=[];bird=null;drag=false;
+  for(let r=0;r<3;r++)for(let c=0;c<3-r;c++)blocks.push({x:205+r*11+c*BS,y:GY-(r+1)*BS,vx:0,vy:0,alive:true,wob:0,ph:Math.random()*6,ox:0,ovx:0,pend:-1,pp:0});
+}
+function shock(x,y,p){
+  rings.push({x,y,r:6,a:.9});shake=Math.max(shake,Math.min(6,p*.4));
+  blocks.forEach(o=>{if(!o.alive)return;const d=Math.hypot(o.x+11-x,o.y+11-y),q=p*(1-d/220);if(q>.8&&o.pend<0){o.pend=Math.round(d/5);o.pp=q}});
+}
+function hitBlock(b,p){
+  b.wob=Math.max(b.wob,Math.min(.6,p*.05));b.ovx+=p*.35;
+  if(b.alive&&p>9){b.alive=false;b.vx=p*.3;b.vy=-p*.25;shock(b.x,b.y,p*.7)}
+}
+function gstep(){
+  if(bird){
+    bird.vy+=.18;bird.x+=bird.vx;bird.y+=bird.vy;
+    const sp=Math.hypot(bird.vx,bird.vy);
+    blocks.forEach(b=>{if(b.alive&&bird&&bird.x+6>b.x&&bird.x-6<b.x+BS&&bird.y+6>b.y&&bird.y-6<b.y+BS&&sp>1.2){if(bird.cd>0)bird.cd--;else{shock(bird.x,bird.y,sp*2.2*(bird.buff||1));bird.cd=20}bird.vx*=-.35;bird.vy*=.5}});
+    if(bird.y>GY-6||bird.x>GW+20){if(bird.y>GY-6)shock(bird.x,GY,Math.min(Math.hypot(bird.vx,bird.vy)*2.4,16));bird=null;if(blocks.some(b=>b.alive))$("gmsg").textContent="没打完，再问一题继续";}
+  }
+  blocks.forEach(b=>{b.wob*=.95;
+    if(b.pend>=0){b.pend--;if(b.pend<0)hitBlock(b,b.pp)}
+    b.ovx+=-b.ox*.12;b.ovx*=.86;b.ox+=b.ovx;
+    if(!b.alive){b.vy+=.3;b.x+=b.vx;b.y+=b.vy}});
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.life-=.02});parts=parts.filter(p=>p.life>0);
+  rings.forEach(r=>{r.r+=5;r.a*=.94});rings=rings.filter(r=>r.a>.05);shake*=.88;flash*=.9;
+  if(blocks.length&&blocks.every(b=>!b.alive)&&!bird&&!drag){
+    if(curBuff>=3){flash=1;burst(160,120,"#ffd700",46)}
+    $("gmsg").textContent=curBuff>=3?"PERFECT！连击 ×"+streak+"，知识点攻克！":(curBuff>=2?"金鸟命中，知识点攻克！":"知识点攻克！");
+    setMon("good",curBuff>=3?"PERFECT！连击 ×"+streak+"，怪物被净化了":"知识点攻克，怪物被净化了");
+    blocks=blocks.filter(b=>b.y<GH);ammo=0;
+  }
+}
+function grender(){
+  const fb=$("fire");if(fb)fb.disabled=!(ammo&&!bird);
+  gg.clearRect(0,0,GW,GH);gg.save();gg.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  gg.fillStyle="#3a2f66";gg.fillRect(0,GY,GW,GH-GY);
+  gg.strokeStyle="#c9a26b";gg.lineWidth=4;gg.beginPath();gg.moveTo(SX,GY);gg.lineTo(SX,SY+10);gg.stroke();
+  const T=performance.now()/1000;
+  blocks.forEach(b=>{const s=Math.sin(T*10+b.ph)*(.04+b.wob),w=(BS-2)*(1+s),h=(BS-2)*(1-s),x=b.x+b.ox+(BS-2-w)/2,y=b.y+(BS-2-h);gg.fillStyle=b.alive?"#7b6cff":"#ff3b6b";gg.beginPath();gg.roundRect(x,y,w,h,7);gg.fill();gg.fillStyle="rgba(255,255,255,.35)";gg.beginPath();gg.roundRect(x+3,y+3,w*.45,h*.22,3);gg.fill()});
+  const bx=drag?cur.x:(bird?bird.x:SX),by=drag?cur.y:(bird?bird.y:SY);
+  if(drag){gg.strokeStyle="#c9a26b";gg.beginPath();gg.moveTo(SX-6,SY);gg.lineTo(bx,by);gg.lineTo(SX+6,SY);gg.stroke()}
+  const bc=(bird&&bird.buff>=3)||(!bird&&curBuff>=3)?"#ffd700":((bird&&bird.buff>=2)||(!bird&&curBuff>=2))?"#ff9f1a":"#ffcc33";
+  if(bird){gg.fillStyle=bc;gg.beginPath();gg.arc(bx,by,(bird.buff>=3?10:8),0,6.3);gg.fill()}
+  else{gg.globalAlpha=ammo?1:.55;gg.fillStyle=ammo?bc:"#8a7fb8";gg.beginPath();gg.arc(bx,by,(curBuff>=3?9:7),0,6.3);gg.fill();gg.globalAlpha=1}
+  parts.forEach(p=>{gg.globalAlpha=Math.max(0,p.life);gg.fillStyle=p.col;gg.fillRect(p.x,p.y,3,3);});gg.globalAlpha=1;
+  if(flash>.02){gg.fillStyle="rgba(255,215,0,"+flash*.5+")";gg.fillRect(0,0,GW,GH)}
+  rings.forEach(r=>{gg.strokeStyle="rgba(255,204,51,"+r.a+")";gg.lineWidth=3;gg.beginPath();gg.arc(r.x,r.y,r.r,0,6.3);gg.stroke()});gg.restore();
+}
+function gloop(){gstep();grender();requestAnimationFrame(gloop)}
+function gfire(vx,vy){if(!ammo||bird||drag)return;ammo=0;bird={x:SX,y:SY,vx:vx,vy:vy,buff:curBuff};}
+function gpos(e){const b=gc.getBoundingClientRect();return{x:(e.clientX-b.left)*GW/b.width,y:(e.clientY-b.top)*GH/b.height}}
+gc.addEventListener("pointerdown",e=>{const p=gpos(e);if(ammo&&!bird&&Math.hypot(p.x-SX,p.y-SY)<40){drag=true;gc.setPointerCapture(e.pointerId)}});
+gc.addEventListener("pointermove",e=>{if(!drag)return;const p=gpos(e),dx=p.x-SX,dy=p.y-SY,d=Math.hypot(dx,dy),m=Math.min(d,45);cur={x:SX+dx/(d||1)*m,y:SY+dy/(d||1)*m}});
+gc.addEventListener("pointerup",()=>{if(!drag)return;drag=false;ammo=0;bird={x:cur.x,y:cur.y,vx:(SX-cur.x)*.2,vy:(SY-cur.y)*.2,buff:curBuff};cur={x:SX,y:SY}});
+gc.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();gfire(6.5,-6.5)}});
+$("fire").onclick=()=>gfire(6.5,-6.5);
+function resetGame(buff){
+  curBuff=buff||1;buildTower();ammo=1;
+  $("gmsg").textContent=curBuff>=3?("PERFECT 准备！连击 ×"+streak+"，金鸟已就位"):(curBuff>=2?("金鸟已就位（连击 ×"+streak+"）"):"答完了？拖小鸟或点发射，把塔拆了怪物就被净化。");
+  setMon("bad",curBuff>=3?"连击 ×"+streak+"：金鸟就位，拆塔净化它":"怪物还在，拆塔净化它");
+}
+buildTower();gloop();
+
+/* ---------- 对话 ---------- */
+function setStatus(t,cls){const s=$("status");s.textContent=t;s.className=cls||""}
+function saveCfg(){
+  cfg.base=($("base").value.trim()||"https://api.dify.ai/v1").replace(/\/+$/,"");
+  cfg.key=$("key").value.trim();
+  try{localStorage.setItem("difycfg",JSON.stringify({base:cfg.base,key:cfg.key,user:cfg.user}))}catch(e){}
+  setStatus(cfg.key?"已保存，可以发消息了":"已保存，但 Key 还是空的","ok");
+}
+function maybeCompact(){
+  const h=$("hero"),g=$("game"),c=$("chat");if(!h||!c)return;
+  const mob=window.matchMedia&&window.matchMedia("(max-width:600px)").matches;
+  const many=!mob&&c.children.length>6,scrolled=c.scrollTop>(mob?8:12);
+  h.classList.toggle("compact",many||scrolled);
+  if(g)g.classList.toggle("compact",many||scrolled);
+}
+document.addEventListener("DOMContentLoaded",()=>{const c=$("chat");if(c)c.addEventListener("scroll",maybeCompact,{passive:true})});
+window.addEventListener("scroll",maybeCompact,{passive:true});
+window.addEventListener("resize",maybeCompact);
+
+function addMsg(role,html){
+  const wrap=document.createElement("div");wrap.className="msg "+role;
+  const b=document.createElement("div");b.className="bubble";
+  if(role==="user"){b.textContent=html}else{b.innerHTML=html}
+  wrap.appendChild(b);$("chat").appendChild(wrap);
+  const c=$("chat");c.scrollTop=c.scrollHeight;
+  maybeCompact();
+  return b;
+}
+function render(md){
+  const raw=(window.marked&&marked.parse)?marked.parse(md,{breaks:true}):String(md).replace(/</g,"&lt;").replace(/\n/g,"<br>");
+  return (window.DOMPurify)?DOMPurify.sanitize(raw):raw;
+}
+async function uploadFile(f){
+  const fd=new FormData();fd.append("file",f);fd.append("user",cfg.user);
+  const r=await fetch(cfg.base+"/files/upload",{method:"POST",headers:{"Authorization":"Bearer "+cfg.key},body:fd});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.message||("HTTP "+r.status));
+  return d.id;
+}
+async function send(){
+  let q=$("q").value.trim();
+  const f=attached;
+  if(!q&&!f)return;
+  if(busy){setStatus("上一条还在生成，请稍等","err");return}
+  if(!cfg.key){setStatus("先填 API Key，再点保存","err");return}
+  if(!q)q="请看上传的错题文件，先判断章节和知识点，再给提示。";
+  const desc=$("fdesc").value.trim();
+  lastQuery=q;
+  $("q").value="";busy=true;$("send").disabled=true;
+  addMsg("user",q);
+  const wait=addMsg("bot",'<span class="typing">怪物在思考…</span>');
+  setMon("think");
+  const t0=Date.now();
+  clearInterval(waitTimer);
+  waitTimer=setInterval(()=>{
+    const s=Math.round((Date.now()-t0)/1000);
+    wait.innerHTML='<span class="typing">'+(s<15?"怪物在思考… ":"模型有点慢，还在算… ")+s+'s</span>';
+  },1000);
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),120000);
+  try{
+    let filesArr=null;
+    if(f){setStatus("上传文件中…","ok");const fid=await uploadFile(f);filesArr=[{type:(f.type||"").startsWith("image/")?"image":"document",transfer_method:"local_file",upload_file_id:fid}];}
+    const payload={inputs:{},query:(desc?("【文件说明】"+desc+"\n"):"")+q,response_mode:"blocking",user:cfg.user,conversation_id:conv||undefined};
+    if(filesArr)payload.files=filesArr;
+    const r=await fetch(cfg.base+"/chat-messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key},
+      body:JSON.stringify(payload),
+      signal:ctl.signal
+    });
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.message||("HTTP "+r.status));
+    conv=d.conversation_id||conv;
+    wait.innerHTML=render(d.answer||"（空回答）");
+    if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([wait]).catch(()=>{});
+    maybeCompact();
+    setStatus("正常","ok");
+    attached=null;$("fname").textContent="";$("fname").hidden=true;$("fclear").hidden=true;$("fdesc").hidden=true;$("fdesc").value="";
+    const raw=d.answer||"";
+    const lj=localJudge(raw,q);
+    const graded=lj||(/判定[：:]/.test(raw)?raw:null);
+    if(graded){
+      const ok=judgeAnswer(graded);
+      if(ok)streak=Math.min(streak+1,3);else streak=Math.max(streak-1,0);
+      resetGame(Math.max(1,streak));
+    }
+  }catch(e){
+    wait.innerHTML='<span style="color:var(--bad)">出错了：'+String(e.message||e).replace(/</g,"&lt;")+'</span>';
+    const btn=document.createElement("button");btn.className="retry";btn.textContent="重试";
+    btn.onclick=()=>{$("q").value=lastQuery;send()};
+    wait.appendChild(btn);
+    setMon("bad");setStatus("请求失败，检查 Key、网络、应用是否已发布","err");
+  }finally{
+    clearTimeout(to);clearInterval(waitTimer);busy=false;$("send").disabled=false;
+  }
+}
+$("save").onclick=saveCfg;
+$("newchat").onclick=()=>{conv="";$("chat").innerHTML="";setMon("idle");setStatus("已开新对话","ok")};
+$("send").onclick=send;
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{$("q").value=b.dataset.q;$("q").focus()});
+$("pick").onclick=()=>$("file").click();
+$("file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;attached=f;const mb=(f.size/1048576).toFixed(1);$("fname").textContent=f.name+"（"+mb+"MB）";$("fname").hidden=false;$("fclear").hidden=false;$("fdesc").hidden=false;setStatus("已选文件，可加一句说明再发送","ok")};
+$("fclear").onclick=()=>{attached=null;$("fname").textContent="";$("fname").hidden=true;$("fclear").hidden=true;$("fdesc").hidden=true;$("fdesc").value="";setStatus("已移除文件","ok")};
+if(cfg.key)setStatus("已载入保存的 Key，可以直接发消息","ok");
+setMon("idle");maybeCompact();
+</script>
+</body>
+</html>
