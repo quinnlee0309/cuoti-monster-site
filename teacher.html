@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>错题怪物 · 教师端（演示骨架）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f1eeff;--panel:#fff;--line:#cfc6f5;--text:#1c1638;--mute:#6a5fa0;--btn:#efeaff;--bad:#d92b53;--warn:#c47a00;--good:#0b8f63}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0b1a;--panel:#191430;--line:#3a2f66;--text:#ece8ff;--mute:#9d94c9;--btn:#241d44;--bad:#ff3b6b;--warn:#ffb648;--good:#2cffb4}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:18px}
+h1{font-size:19px;margin:2px 0 4px}
+h2{font-size:15px;margin:22px 0 10px}
+.sub{color:var(--mute);font-size:12px;line-height:1.6}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+button,label.btn{font:inherit;font-size:13px;color:var(--text);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,label.btn:focus-within{outline:2px solid var(--good);outline-offset:2px}
+.badge{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 8px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card .k{font-size:12px;color:var(--mute)}
+.card .v{font-size:24px;font-weight:600;margin-top:2px}
+.card .c{font-size:11px;color:var(--mute);margin-top:2px}
+.heat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+.row{display:grid;grid-template-columns:88px 1fr 108px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row .n{font-size:13px}
+.bar{height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.row .m{font-size:12px;color:var(--mute);text-align:right}
+.causes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cause{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cause b{display:block;font-size:14px;margin-top:4px}
+.cause span{font-size:11px;color:var(--mute)}
+.mxwrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+table.mx{border-collapse:collapse;font-size:11px;min-width:100%}
+table.mx th,table.mx td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center;white-space:nowrap}
+table.mx th{color:var(--mute);font-weight:500;background:var(--panel)}
+table.mx td.s{text-align:left;color:var(--mute)}
+table.mx td.z{color:var(--mute)}
+.advice{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 16px}
+.advice li{margin:10px 0;font-size:13px;line-height:1.7}
+.empty{color:var(--mute);font-size:13px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.note{color:var(--mute);font-size:12px;line-height:1.7;margin-top:16px}
+a{color:var(--good)}
+@media (min-width:700px){.metrics{grid-template-columns:repeat(4,1fr)}}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--text:#000;--mute:#555;--line:#bbb}
+  body{background:#fff}
+  .toolbar,.noprint{display:none!important}
+  .card,.heat,.cause,.advice{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>错题怪物 · 教师端 <span class="badge">演示骨架</span></h1>
+  <div class="sub">读入学生端「导出本机数据」生成的 JSON（可多选，每个文件 = 一名学生），或直接载入样例班级。数据只在本页内存中处理，不上传。</div>
+
+  <div class="toolbar noprint">
+    <label class="btn">选择学生 JSON<input id="files" type="file" accept=".json,application/json" multiple hidden></label>
+    <button id="sample">载入样例班级（24 人）</button>
+    <button id="clear" disabled>清空</button>
+    <button id="export" disabled>导出讲评清单 CSV</button>
+    <button id="print" disabled>打印讲评单</button>
+  </div>
+
+  <div class="metrics">
+    <div class="card"><div class="k">学生数</div><div class="v" id="mN">—</div><div class="c">已载入的数据文件</div></div>
+    <div class="card"><div class="k">班级平均掌握率</div><div class="v" id="mAvg">—</div><div class="c">加权正确率</div></div>
+    <div class="card"><div class="k">薄弱知识点</div><div class="v" id="mWeak">—</div><div class="c">掌握率最低的 3 个</div></div>
+    <div class="card"><div class="k">到期未复习</div><div class="v" id="mDue">—</div><div class="c">人·知识点</div></div>
+  </div>
+
+  <h2>知识点热力图</h2>
+  <div id="heat" class="heat"><div class="empty">还没有数据。点上面的「载入样例班级」，或选择学生端导出的 JSON。</div></div>
+
+  <h2>学生 × 知识点矩阵</h2>
+  <div id="matrix" class="mxwrap"><div class="empty">还没有数据。</div></div>
+
+  <h2>共性错因 Top 3</h2>
+  <div id="causes" class="causes"></div>
+
+  <h2>讲评建议（按数据自动生成）</h2>
+  <ol id="advice" class="advice"><li class="sub">载入数据后生成。</li></ol>
+
+  <div class="note">说明：这是教师端骨架——聚合口径为「加权正确率 = 答对次数 / 作答次数」，到期口径为「学生复习到期且最近一次作答早于到期时间」。正式版接平台数据库/班级码后，可改成按班、按周、按题型的统计，并支持导出讲评 PPT/课后练习清单。<br>隐私：示例数据为随机生成；真实数据请使用学生端导出的匿名编号，不要回传姓名学号。<a href="index.html">← 学生端</a> · <a href="glitch-monster-local.html">答题拆塔版</a></div>
+</main>
+
+<script>
+const KP=["函数基础","极限","连续","导数","微分","极值","不定积分","定积分","级数"];
+const CAUSE=["概念不清","计算失误","方法选错","粗心大意"];
+const DAY=864e5;
+let students=[];
+
+function pct(x){return Math.round(x*100)+"%"}
+function colorOf(v){return v<.5?"var(--bad)":v<.75?"var(--warn)":"var(--good)"}
+function now(){return Date.now()}
+
+/* 确定性随机，保证样例每次一致 */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sampleClass(){
+  const rnd=mulberry32(20270301);
+  const base={"函数基础":.82,"极限":.69,"连续":.76,"导数":.63,"微分":.57,"极值":.49,"不定积分":.54,"定积分":.46,"级数":.38};
+  const out=[];
+  for(let i=0;i<24;i++){
+    const items=[];
+    KP.forEach(k=>{
+      const b=Math.max(.08,Math.min(.97,base[k]+(rnd()-.5)*.34));
+      const n=2+Math.floor(rnd()*5);
+      const r=Math.max(0,Math.min(n,Math.round(n*b)));
+      const days=1+Math.floor(rnd()*21);
+      const t=now()-days*DAY;
+      const s=Math.max(0,Math.min(4,Math.round(b*4)));
+      const due=t+[1,3,7,14,30][s]*DAY;
+      const c={};const cn=Math.max(1,Math.round((n-r)/2));
+      for(let j=0;j<cn;j++){const cc=CAUSE[Math.floor(rnd()*CAUSE.length)];c[cc]=(c[cc]||0)+1}
+      items.push({k,r,n,t,due,c});
+    });
+    out.push({v:1,id:"S"+String(i+1).padStart(2,"0"),items});
+  }
+  return out;
+}
+
+function agg(){
+  const map={};
+  KP.forEach(k=>map[k]={r:0,n:0,stu:new Set(),due:0});
+  const causes={};CAUSE.forEach(c=>causes[c]=0);
+  let dueCount=0;
+  students.forEach(st=>{
+    (st.items||[]).forEach(it=>{
+      if(!map[it.k])map[it.k]={r:0,n:0,stu:new Set(),due:0};
+      map[it.k].r+=it.r;map[it.k].n+=it.n;map[it.k].stu.add(st.id);
+      if(it.due&&it.due<now()){map[it.k].due++;dueCount++}
+      Object.entries(it.c||{}).forEach(([c,v])=>{causes[c]=(causes[c]||0)+v});
+    });
+  });
+  let R=0,N=0;
+  Object.values(map).forEach(m=>{R+=m.r;N+=m.n});
+  const rows=Object.entries(map).map(([k,m])=>({k,...m,rate:m.n?m.r/m.n:0})).sort((a,b)=>a.rate-b.rate);
+  return {map,rows,dueCount,causes,avg:N?R/N:0,total:N};
+}
+
+function renderMatrix(a){
+  const ks=KP.filter(k=>a.map[k]&&a.map[k].n>0);
+  if(!ks.length){$("matrix").innerHTML='<div class="empty">还没有数据。</div>';return}
+  let h='<table class="mx"><thead><tr><th style="text-align:left">学生</th>'+ks.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>';
+  students.slice(0,40).forEach(s=>{
+    h+='<tr><td class="s">'+s.id+'</td>';
+    ks.forEach(k=>{
+      const it=(s.items||[]).find(x=>x.k===k);
+      if(!it||!it.n){h+='<td class="z">—</td>';return}
+      const r=it.r/it.n;
+      const bg=r<.5?'rgba(255,59,107,.22)':r<.75?'rgba(255,182,72,.20)':'rgba(44,255,180,.16)';
+      h+='<td style="background:'+bg+'">'+Math.round(r*100)+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table>';
+  $("matrix").innerHTML=h;
+}
+
+function render(){
+  const has=students.length>0;
+  $("clear").disabled=!has;$("print").disabled=!has;$("export").disabled=!has;
+  if(!has){
+    $("mN").textContent="—";$("mAvg").textContent="—";$("mWeak").textContent="—";$("mDue").textContent="—";
+    $("heat").innerHTML='<div class="empty">还没有数据。点上面的「载入样例班级」，或选择学生端导出的 JSON。</div>';
+    $("causes").innerHTML="";$("advice").innerHTML='<li class="sub">载入数据后生成。</li>';
+    $("matrix").innerHTML='<div class="empty">还没有数据。</div>';
+    return;
+  }
+  const a=agg();
+  $("mN").textContent=students.length;
+  $("mAvg").textContent=pct(a.avg);
+  $("mDue").textContent=a.dueCount;
+  $("mWeak").textContent=a.rows.filter(x=>x.n>0).slice(0,3).map(x=>x.k).join("、")||"—";
+
+  $("heat").innerHTML=a.rows.map(x=>{
+    if(!x.n)return '<div class="row"><div class="n">'+x.k+'</div><div class="bar"><i style="width:0"></i></div><div class="m">未测</div></div>';
+    const w=Math.round(x.rate*100),c=colorOf(x.rate);
+    return '<div class="row"><div class="n">'+x.k+'</div><div class="bar" role="img" aria-label="'+x.k+'掌握率 '+w+'%"><i style="width:'+w+'%;background:'+c+'"></i></div><div class="m">'+w+'% · '+x.stu.size+'人 / '+x.n+'次'+(x.due?' · ⏰'+x.due:"")+'</div></div>';
+  }).join("");
+
+  renderMatrix(a);
+
+  const top=Object.entries(a.causes).filter(([,v])=>v>0).sort((x,y)=>y[1]-x[1]).slice(0,3);
+  const totalC=top.reduce((s,x)=>s+x[1],0)||1;
+  $("causes").innerHTML=top.length?top.map(([c,v])=>'<div class="cause"><span>'+pct(v/totalC)+'</span><b>'+c+'</b><span>'+v+' 次记录</span></div>').join(""):'<div class="empty">暂无错因记录（学生端判断错因后会累积）。</div>';
+
+  const weak=a.rows.filter(x=>x.n>=3).slice(0,3);
+  const causeName=top.length?top[0][0]:"计算失误";
+  const tips={
+    "概念不清":["先讲定义与反例，再做题","用一张图把定义、条件、易混点并排对比","布置 3 道只考定义的判断题"],
+    "计算失误":["课堂 5 分钟限时计算小测","要求写出关键步骤，不只写答案","收 5 份作业做步骤批注"],
+    "方法选错":["同一题给出两种解法对比","总结「看到什么特征用什么方法」清单","布置 2 道需要先判断方法的题"],
+    "粗心大意":["读题圈关键词再动笔","交卷前 60 秒检查清单","把高频失误点贴在教室/群里"]
+  }[causeName]||[];
+  $("advice").innerHTML=weak.map((x,i)=>'<li><b>'+x.k+'</b>（掌握率 '+pct(x.rate)+'，'+x.stu.size+' 人参与）：建议下次课用 5—8 分钟讲评，'+(tips[i]||"先补前置知识点")+'。</li>').join("")
+    +'<li>共性错因以「<b>'+causeName+'</b>」为主，建议本周讲评围绕它设计 1 次针对性练习；其余错因可在个别辅导中处理。</li>'
+    +'<li>到期未复习 '+a.dueCount+' 人·知识点，建议在班级群发一次复习提醒，或把到期名单交给助教跟进。</li>';
+}
+
+function load(arr){
+  arr.forEach(x=>{
+    if(!x||!Array.isArray(x.items))return;
+    students.push({id:String(x.id||("S"+Math.random().toString(36).slice(2,6))),items:x.items.filter(it=>it&&it.k&&Number.isFinite(it.r)&&Number.isFinite(it.n)&&it.n>0)});
+  });
+  render();
+}
+const $=id=>document.getElementById(id);
+
+$("files").onchange=async e=>{
+  const fs=[...e.target.files];e.target.value="";
+  const arr=[];
+  for(const f of fs){
+    try{arr.push(JSON.parse(await f.text()))}
+    catch(err){alert("读不了 "+f.name+"：不是有效的 JSON")}
+  }
+  if(arr.length)load(arr);
+};
+$("sample").onclick=()=>{students=[];load(sampleClass())};
+$("clear").onclick=()=>{students=[];render()};
+$("print").onclick=()=>window.print();
+$("export").onclick=()=>{
+  const rows=[["学生","知识点","答对","总数","掌握率","到期"]];
+  students.forEach(s=>(s.items||[]).forEach(it=>rows.push([s.id,it.k,it.r,it.n,(it.n?Math.round(it.r/it.n*100):0)+"%",it.due&&it.due<Date.now()?"是":""])));
+  const adv=[...document.querySelectorAll("#advice li")].map(li=>li.textContent.trim()).filter(Boolean);
+  const csv="\uFEFF"+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n")+"\n\n讲评建议\n"+adv.map(a=>'"'+a.replace(/"/g,'""')+'"').join("\n");
+  const b=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="班级讲评清单.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+
+render();
+</script>
+</body>
+</html>
